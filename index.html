@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Dog Sim 🐕</title>
+<title>Cooper 🐕</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#111;overflow:hidden;font-family:'Courier New',monospace}
@@ -379,140 +379,152 @@ function move(pos,dx,dz){
 }
 
 // ── DOG MODEL ─────────────────────────────────────────────
-// Golden retriever colours
-const dGold  = new THREE.MeshStandardMaterial({color:0xc8800a,roughness:.92,metalness:0});
-const dLight = new THREE.MeshStandardMaterial({color:0xe8b840,roughness:.92,metalness:0});
-const dDark  = new THREE.MeshStandardMaterial({color:0x8a5008,roughness:.90,metalness:0});
-const dBlack = new THREE.MeshStandardMaterial({color:0x111111,roughness:.85,metalness:0});
-const dNose  = new THREE.MeshStandardMaterial({color:0x1a1a1a,roughness:.5,metalness:.1});
-const dEye   = new THREE.MeshStandardMaterial({color:0x4a2800,emissive:0x1a0800,emissiveIntensity:.4,roughness:.1});
-const dCollar= new THREE.MeshStandardMaterial({color:0xdd3311,roughness:.6,metalness:.15});
-const dTag   = new THREE.MeshStandardMaterial({color:0xddaa00,roughness:.2,metalness:.8});
-const dPink  = new THREE.MeshStandardMaterial({color:0xffaaaa,roughness:.8,metalness:0});
+// American Pit Bull Terrier — brindle coat, blocky head, wide chest
+const dBase  = new THREE.MeshStandardMaterial({color:0x4a3020,roughness:.88,metalness:0}); // dark brindle base
+const dBrin  = new THREE.MeshStandardMaterial({color:0x6a4a30,roughness:.88,metalness:0}); // brindle mid
+const dLight = new THREE.MeshStandardMaterial({color:0xc8a878,roughness:.86,metalness:0}); // tan chest/paws
+const dWhite = new THREE.MeshStandardMaterial({color:0xf0ece8,roughness:.85,metalness:0}); // white blaze/chest
+const dBlack = new THREE.MeshStandardMaterial({color:0x0d0d0d,roughness:.85,metalness:0});
+const dNose  = new THREE.MeshStandardMaterial({color:0x111111,roughness:.4,metalness:.1});
+const dEye   = new THREE.MeshStandardMaterial({color:0x3a2200,emissive:0x110800,emissiveIntensity:.35,roughness:.1});
+const dCollar= new THREE.MeshStandardMaterial({color:0x1133cc,roughness:.55,metalness:.2}); // blue collar
+const dTag   = new THREE.MeshStandardMaterial({color:0xddaa00,roughness:.2,metalness:.9});
+const dPink  = new THREE.MeshStandardMaterial({color:0xff9999,roughness:.75,metalness:0});
 
 function makeDog(){
   const root=new THREE.Group();
 
-  // ── Body (main torso) ─────────────────────────────────
-  const body=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.72,10,18),dGold.clone());
+  // ── Body — wide barrel chest, powerful build ──────────
+  const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.65,10,18),dBrin.clone());
   body.rotation.z=Math.PI/2; body.castShadow=true; root.add(body);
 
-  // Chest fluff (lighter)
-  const chest=new THREE.Mesh(new THREE.SphereGeometry(.3,10,10),dLight.clone());
-  chest.scale.set(1,.85,1.1); chest.position.set(.42,.06,0); chest.castShadow=true; root.add(chest);
+  // Wide barrel chest (pit bulls are front-heavy)
+  const chest=new THREE.Mesh(new THREE.SphereGeometry(.38,12,12),dLight.clone());
+  chest.scale.set(.9,1.0,1.2); chest.position.set(.38,.02,0); chest.castShadow=true; root.add(chest);
 
-  // Rump (darker/fluffier)
-  const rump=new THREE.Mesh(new THREE.SphereGeometry(.32,10,10),dGold.clone());
-  rump.scale.set(.95,1.05,.95); rump.position.set(-.42,.08,0); rump.castShadow=true; root.add(rump);
+  // White chest blaze
+  const blaze=new THREE.Mesh(new THREE.SphereGeometry(.22,10,10),dWhite.clone());
+  blaze.scale.set(.5,1,.8); blaze.position.set(.48,.04,0); root.add(blaze);
 
-  // ── Neck ─────────────────────────────────────────────
-  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.2,.25,.28,12),dLight.clone());
-  neck.position.set(.56,.2,0); neck.rotation.z=-.35; neck.castShadow=true; root.add(neck);
+  // Muscular rump
+  const rump=new THREE.Mesh(new THREE.SphereGeometry(.36,10,10),dBase.clone());
+  rump.scale.set(.9,1.0,.92); rump.position.set(-.4,.06,0); rump.castShadow=true; root.add(rump);
 
-  // ── Head ─────────────────────────────────────────────
-  const head=new THREE.Group(); head.position.set(.8,.42,0);
+  // ── Thick neck ───────────────────────────────────────
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.26,.3,.32,14),dBrin.clone());
+  neck.position.set(.54,.22,0); neck.rotation.z=-.28; neck.castShadow=true; root.add(neck);
 
-  // Skull
-  const skull=new THREE.Mesh(new THREE.SphereGeometry(.3,16,14),dGold.clone());
-  skull.scale.set(1.08,1.02,1.1); skull.castShadow=true; head.add(skull);
+  // ── Head — wide blocky pit bull skull ────────────────
+  const head=new THREE.Group(); head.position.set(.82,.44,0);
 
-  // Muzzle
-  const muzzle=new THREE.Mesh(new THREE.BoxGeometry(.28,.18,.24),dLight.clone());
-  muzzle.geometry = new THREE.CapsuleGeometry(.1,.14,6,12);
-  muzzle.rotation.z=Math.PI/2;
-  muzzle.scale.set(1,.75,1.1);
-  muzzle.position.set(.28,-.06,0); muzzle.castShadow=true; head.add(muzzle);
+  // Wide blocky skull (pit bulls have very broad heads)
+  const skull=new THREE.Mesh(new THREE.SphereGeometry(.32,16,14),dBrin.clone());
+  skull.scale.set(1.1,.92,1.35); skull.castShadow=true; head.add(skull);
 
-  // Nose
-  const nose=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),dNose);
-  nose.scale.set(1.1,.75,1); nose.position.set(.36,.01,0); head.add(nose);
+  // Top of skull slightly darker
+  const skullTop=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),dBase.clone());
+  skullTop.scale.set(1,.5,1.2); skullTop.position.set(-.02,.16,0); head.add(skullTop);
 
-  // Nose nostrils
+  // Cheek muscles (very pronounced on pits)
   [-1,1].forEach(s=>{
-    const n=new THREE.Mesh(new THREE.SphereGeometry(.018,6,6),dBlack);
-    n.position.set(.38,-.01,s*.025); head.add(n);
+    const cheek=new THREE.Mesh(new THREE.SphereGeometry(.18,10,10),dBrin.clone());
+    cheek.scale.set(.7,.65,1); cheek.position.set(.05,-.04,s*.26); cheek.castShadow=true; head.add(cheek);
   });
 
-  // Eyes
+  // Broad flat muzzle
+  const muzzle=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.18,8,12),dLight.clone());
+  muzzle.rotation.z=Math.PI/2; muzzle.scale.set(1,.82,1.25);
+  muzzle.position.set(.3,-.08,0); muzzle.castShadow=true; head.add(muzzle);
+
+  // White blaze on face
+  const faceBlaze=new THREE.Mesh(new THREE.SphereGeometry(.12,10,10),dWhite.clone());
+  faceBlaze.scale.set(.4,1.2,.45); faceBlaze.position.set(.16,.04,0); head.add(faceBlaze);
+
+  // Wide flat nose
+  const nose=new THREE.Mesh(new THREE.BoxGeometry(.06,.04,.1),dNose);
+  nose.position.set(.38,.01,0); head.add(nose);
+  // Nostrils
+  [-1,1].forEach(s=>{
+    const n=new THREE.Mesh(new THREE.SphereGeometry(.022,6,6),dBlack);
+    n.position.set(.4,-.005,s*.03); head.add(n);
+  });
+
+  // Eyes — round, wide-set, soulful
   [-1,1].forEach(side=>{
-    const eg=new THREE.Group(); eg.position.set(.2,.1,side*.17); head.add(eg);
-    // Eyeball
-    const eyeball=new THREE.Mesh(new THREE.SphereGeometry(.065,12,12),dEye.clone());
+    const eg=new THREE.Group(); eg.position.set(.18,.1,side*.19); head.add(eg);
+    const eyeball=new THREE.Mesh(new THREE.SphereGeometry(.068,12,12),dEye.clone());
     eg.add(eyeball);
-    // Pupil
-    const pupil=new THREE.Mesh(new THREE.SphereGeometry(.032,8,8),dBlack);
+    const pupil=new THREE.Mesh(new THREE.SphereGeometry(.036,8,8),dBlack);
     pupil.position.set(.058,0,0); eg.add(pupil);
-    // Shine
     const shine=new THREE.Mesh(new THREE.SphereGeometry(.016,6,6),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:1,roughness:0}));
-    shine.position.set(.06,.025,.018); eg.add(shine);
-    // Brow ridge (darker)
-    const brow=new THREE.Mesh(new THREE.SphereGeometry(.04,6,6),dDark);
-    brow.scale.set(1,.4,1.6); brow.position.set(.15,.1,side*.17); head.add(brow);
+    shine.position.set(.06,.026,.016); eg.add(shine);
+    // Brow wrinkle (pits have expressive brows)
+    const brow=new THREE.Mesh(new THREE.CapsuleGeometry(.015,.1,4,6),dBase);
+    brow.rotation.z=side>0?-.3:.3; brow.position.set(.12,.16,side*.19); head.add(brow);
   });
 
-  // Ears (floppy golden retriever ears)
+  // Ears — small, rose/half-prick ears (natural pit bull ears)
   [-1,1].forEach(side=>{
-    const eg=new THREE.Group(); eg.position.set(.04,.24,side*.26); head.add(eg);
-    // Outer ear flap
-    const earTop=new THREE.Mesh(new THREE.SphereGeometry(.14,8,8),dGold.clone());
-    earTop.scale.set(.65,.5,1); eg.add(earTop);
-    const earMid=new THREE.Mesh(new THREE.CapsuleGeometry(.1,.25,6,10),dGold.clone());
-    earMid.position.set(.0,-.25,0); earMid.castShadow=true; eg.add(earMid);
-    // Hang the ear down and outward
-    eg.rotation.set(side*.3, side>0 ? .2 : -.2, side>0 ? .6 : -.6);
+    const eg=new THREE.Group(); eg.position.set(.05,.28,side*.27); head.add(eg);
+    const earBase=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.1,6,8),dBase.clone());
+    earBase.castShadow=true; eg.add(earBase);
+    const earTip=new THREE.Mesh(new THREE.SphereGeometry(.065,8,8),dBrin.clone());
+    earTip.scale.set(.8,.6,.9); earTip.position.y=.08; eg.add(earTip);
+    // Rose ear — fold forward/outward slightly
+    eg.rotation.set(side*.15, side>0?.1:-.1, side>0?.25:-.25);
   });
 
-  // Tongue (shows when panting)
-  const tongue=new THREE.Mesh(new THREE.CapsuleGeometry(.045,.1,6,10),dPink);
-  tongue.rotation.z=Math.PI/2; tongue.position.set(.36,-.1,0); tongue.scale.set(1,.7,.7);
-  tongue.visible=false;
-  head.add(tongue);
-  tongue.userData.isPanting=false;
+  // Tongue
+  const tongue=new THREE.Mesh(new THREE.CapsuleGeometry(.05,.14,6,10),dPink);
+  tongue.rotation.z=Math.PI/2; tongue.position.set(.38,-.1,0); tongue.scale.set(1,.65,.75);
+  tongue.visible=false; head.add(tongue);
 
   root.add(head);
 
-  // ── Collar + tag ─────────────────────────────────────
-  const collar=new THREE.Mesh(new THREE.TorusGeometry(.22,.025,10,28),dCollar);
-  collar.position.set(.58,.2,0); collar.rotation.z=Math.PI/2; root.add(collar);
-  const tag=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.015,10),dTag);
-  tag.rotation.x=Math.PI/2; tag.position.set(.58,.16,.22); root.add(tag);
+  // ── Blue collar + tag ─────────────────────────────────
+  const collar=new THREE.Mesh(new THREE.TorusGeometry(.26,.03,10,28),dCollar);
+  collar.position.set(.56,.22,0); collar.rotation.z=Math.PI/2; root.add(collar);
+  const tag=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.018,10),dTag);
+  tag.rotation.x=Math.PI/2; tag.position.set(.56,.16,.26); root.add(tag);
 
-  // ── Tail ─────────────────────────────────────────────
-  const troot=new THREE.Group(); troot.position.set(-.55,.18,0); root.add(troot);
+  // ── Tail — short, thick, straight (pit bull tail) ────
+  const troot=new THREE.Group(); troot.position.set(-.52,.2,0); root.add(troot);
   const tsegs=[];
   let prev=troot;
-  for(let i=0;i<8;i++){
-    const r=Math.max(.09-i*.008,.028);
-    const mat=i<3?dDark:dGold.clone();
-    const seg=new THREE.Mesh(new THREE.CapsuleGeometry(r,.14,4,8),mat);
-    seg.position.set(-.1,0,0); seg.castShadow=true;
+  // Pit bulls have short thick tails — only 5 segments, stubbier
+  for(let i=0;i<5;i++){
+    const r=Math.max(.085-i*.012,.032);
+    const seg=new THREE.Mesh(new THREE.CapsuleGeometry(r,.1,4,8),i<2?dBrin.clone():dLight.clone());
+    seg.position.set(-.09,0,0); seg.castShadow=true;
     prev.add(seg); tsegs.push(seg); prev=seg;
   }
-  // Tail tip fluff
-  const tipFluff=new THREE.Mesh(new THREE.SphereGeometry(.06,8,8),dLight.clone());
-  tipFluff.position.set(-.06,0,0); prev.add(tipFluff);
 
-  // ── Legs (4) ─────────────────────────────────────────
+  // ── Legs — thick, muscular ────────────────────────────
   const legs=[];
-  [[.32,.22,true],[.32,-.22,true],[-.30,.22,false],[-.30,-.22,false]].forEach(([lx,lz,fr])=>{
-    const lg=new THREE.Group(); lg.position.set(lx,-.28,lz); root.add(lg);
+  [[.3,.24,true],[.3,-.24,true],[-.28,.24,false],[-.28,-.24,false]].forEach(([lx,lz,fr])=>{
+    const lg=new THREE.Group(); lg.position.set(lx,-.3,lz); root.add(lg);
     const upper=new THREE.Group();
-    const um=new THREE.Mesh(new THREE.CapsuleGeometry(.1,.24,4,10),dGold.clone());
-    um.position.y=-.12; um.castShadow=true; upper.add(um); lg.add(upper);
-    const lower=new THREE.Group(); lower.position.y=-.28;
-    const lm=new THREE.Mesh(new THREE.CapsuleGeometry(.082,.2,4,10),dLight.clone());
-    lm.position.y=-.1; lm.castShadow=true; lower.add(lm); upper.add(lower);
-    const paw=new THREE.Mesh(new THREE.SphereGeometry(.1,12,10),dLight.clone());
-    paw.scale.set(1.2,.5,1.15); paw.position.y=-.22; paw.castShadow=true; lower.add(paw);
-    // Paw pads
-    const pad=new THREE.Mesh(new THREE.SphereGeometry(.06,8,8),dDark);
-    pad.scale.set(1,.3,1); pad.position.set(0,-.265,0); lower.add(pad);
+    // Thicker upper legs for pit bull build
+    const um=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.22,4,10),dBrin.clone());
+    um.position.y=-.11; um.castShadow=true; upper.add(um); lg.add(upper);
+    const lower=new THREE.Group(); lower.position.y=-.26;
+    const lm=new THREE.Mesh(new THREE.CapsuleGeometry(.1,.18,4,10),dBrin.clone());
+    lm.position.y=-.09; lm.castShadow=true; lower.add(lm); upper.add(lower);
+    // Big wide paws
+    const paw=new THREE.Mesh(new THREE.SphereGeometry(.12,12,10),dLight.clone());
+    paw.scale.set(1.2,.48,1.2); paw.position.y=-.2; paw.castShadow=true; lower.add(paw);
+    const pad=new THREE.Mesh(new THREE.SphereGeometry(.07,8,8),dBlack);
+    pad.scale.set(1,.28,1); pad.position.set(0,-.24,0); lower.add(pad);
+    // White socks on front paws
+    if(fr){
+      const sock=new THREE.Mesh(new THREE.CapsuleGeometry(.1,.08,4,10),dWhite.clone());
+      sock.position.y=-.12; lower.add(sock);
+    }
     legs.push({group:lg,upper,lower,fr,side:lz>0?1:-1});
   });
 
-  // Subtle eye glow
-  const egl=new THREE.PointLight(0xc08030,.15,.8);
-  egl.position.set(.2,.1,0); head.add(egl);
+  const egl=new THREE.PointLight(0x804020,.12,.8);
+  egl.position.set(.18,.1,0); head.add(egl);
 
   return {root,head,legs,tsegs,troot,egl,tongue};
 }
